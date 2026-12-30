@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>計算機組織｜期末名詞解釋與 Write-back Cache</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8eeef;color:#183444;font:16px/1.55 Arial,"Microsoft JhengHei",sans-serif}nav{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;background:#133443;padding:12px;position:sticky;top:0;z-index:2}a{color:white;text-decoration:none}button{cursor:pointer;font:inherit;color:#fff;border:1px solid #92b6b6;background:none;padding:3px 12px;border-radius:5px}button:hover,button[aria-pressed=true]{background:#126b68}article{width:min(100%,835px);margin:20px auto;padding:40px 48px;background:white;scroll-margin-top:100px}header,footer{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.82em;letter-spacing:.06em;color:#116f6b}header{border-top:4px solid #107571;padding-top:9px}footer{margin-top:20px;color:#556c75;border-top:1px solid #cad8da;padding-top:9px;letter-spacing:0;font-weight:400}h1{font-size:1.82em;letter-spacing:-.025em;line-height:1.28;margin:16px 0 6px}h2{font-size:1.2em;line-height:1.4;margin:20px 0 6px}h2 span{font-size:.72em;display:block;color:#10716b;font-weight:700;margin-bottom:4px}p{margin:5px 0 9px}b{color:#076965}em{color:#984519;font-style:normal;font-weight:700}.en{border-left:3px solid #288884;background:#eff7f6;padding:9px 13px;color:#1b454b;line-height:1.38;font-size:.97em}.hint{color:#526872;font-size:.91em}table{border-collapse:collapse;width:100%;font-size:.94em;margin:10px 0;line-height:1.45}th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #d8e2e3}th{color:#fff;background:#214655;white-space:nowrap}tr:nth-child(even){background:#f4f7f8}td:first-child{font-weight:700}table.center td:not(:last-child),table.center th:not(:last-child){text-align:center}strong{font-weight:700}section{background:#fff5e7;padding:9px 13px;margin:12px 0 0;color:#703a18;font-size:.95em}code{font:inherit;font-weight:bold}div.wrap{overflow-x:auto}
+@media screen{.quiz .answer{display:none}.quiz .show .answer{display:block}.quiz h2{cursor:pointer;padding:10px;background:#eff7f6}.quiz h2:after{content:" ＋";color:#11716c}.quiz .show h2:after{content:" －"}}
+@media(max-width:650px){article{padding:22px 16px;scroll-margin-top:135px}nav{font-size:14px;gap:8px}h1{font-size:1.55em}table{min-width:465px}header{font-size:.74em}footer{flex-wrap:wrap}}
+@page{size:A4;margin:0}
+@media print{body{font-size:10pt;line-height:1.42;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:none}article{padding:12mm 14mm 11mm;width:210mm;height:296mm;position:relative;margin:0;break-after:page}article:last-of-type{break-after:auto}footer{position:absolute;left:14mm;right:14mm;bottom:10mm}h2{margin-top:13px}td,th{padding:4px 7px}p{margin:4px 0 7px}.en,section{padding:7px 11px}div.wrap{overflow:visible}}
+</style>
+<nav><a href="index.html">← 首頁</a><a href="#wb">01 寫回</a><a href="#vm">02 一致性與 TLB</a><a href="#terms">03 其他簡答</a><button id="quiz" aria-pressed="false">遮住答案自測</button><button onclick="window.print()">列印</button></nav>
+<article id="wb">
+<header>CO　／　期末考名詞解釋　　2016 – 2020 <span>01　/　03</span></header>
+<h1>Write-back cache 如何運作？</h1>
+<p class="hint">老師指定重點　｜　2019 Q2(e) 考總位元數，Q3 使用 write-allocate，2018 Q4 考容量計算。</p>
+<div><h2><span>考場短答</span>Write hit 時改哪裡？何時才寫回？</h2>
+<div class="answer"><p>Write-back 是一種快取寫入策略。寫入命中時，先更新 cache 中的資料，將該 block 的 <b>dirty bit 設為 1</b>，下層記憶體可暫時保留舊值。替換時，若舊區塊有效且已修改，就把它寫回下層。乾淨的區塊可以直接丟棄。多次修改同一區塊可合併為一次寫回，減少寫入流量。</p>
+<p class="en" lang="en">On a write hit, a write-back cache updates only the cached block and sets its dirty bit. When the block is evicted, it is written back to the next level only if it is valid and dirty. This reduces write traffic.</p></div></div>
+<div><h2><span>操作流程</span>遇到 hit 或 miss，控制器怎麼做？</h2>
+<div class="answer"><p>先用 index 選 set，再檢查 <b>valid = 1 且 tag 相符</b>。以下採用常見的 write-back 搭配 write-allocate。</p>
+<div class="wrap"><table><tr><th>CPU 請求</th><th>處理方式</th><th>完成後的 dirty bit</th></tr>
+<tr><td>Read hit</td><td>直接回傳 cache 裡的值，即使該區塊是 dirty。</td><td>維持原值</td></tr>
+<tr><td>Write hit</td><td>更新 cache 中指定的資料，不立即寫下層。</td><td>設為 1</td></tr>
+<tr><td>Read miss</td><td>處理舊區塊，載入新區塊，更新 tag、valid，回傳資料。</td><td>新區塊為 0</td></tr>
+<tr><td>Write miss</td><td>處理舊區塊，載入新區塊，更新 tag、valid，再執行寫入。</td><td>新區塊為 1</td></tr></table></div>
+<p><em>處理舊區塊時</em>，有空位就直接用。若必須替換，只有舊區塊的 V = 1 且 D = 1 才需寫回。寫回位址用<b>舊 tag 和原 index</b> 組成，不能寫到新區塊的位址。</p></div></div>
+<div><h2><span>手算例題</span>連寫兩次 A，再讀 B，下層收到幾次寫入？</h2>
+<div class="answer"><p class="hint">假設 A、B 是不同區塊，映射到同一個 direct-mapped cache line。起初 cache 為空。</p>
+<div class="wrap"><table class="center"><tr><th>操作</th><th>Cache 內容</th><th>V / D</th><th>下層 A</th><th>這一步發生什麼事</th></tr>
+<tr><td>讀 A</td><td>A = 5</td><td>1 / 0</td><td>5</td><td>Read miss，載入 A。</td></tr>
+<tr><td>寫 A = 8</td><td>A = 8</td><td>1 / 1</td><td>5</td><td>Write hit，標成 dirty。</td></tr>
+<tr><td>寫 A = 9</td><td>A = 9</td><td>1 / 1</td><td>5</td><td>再次命中，下層仍是 5。</td></tr>
+<tr><td>讀 B</td><td>B = 3</td><td>1 / 0</td><td><em>9</em></td><td>Read miss，寫回 A 一次，再載入 B。</td></tr></table></div>
+<p>若在讀 B 之前讀 A，會命中並取得 <b>9</b>。即使 CPU 只發出讀取 B 的要求，也可能因為換掉 dirty 的 A 而產生寫入。</p></div></div>
+<div><h2><span>2019 Q2(e)　／　2%</span>相同配置下，write-back 所需的總位元數比較多嗎？</h2>
+<div class="answer"><p><b>True。</b>依本課的簡化模型，write-through 每次寫命中都同步送出下層寫入，無須記錄未寫回的修改。Write-back 每條 cache line 多 1 個 dirty bit。若有 512 條，就多 512 bits，等於 64 bytes，資料容量相同。</p><p class="en" lang="en">True. With the same data capacity and layout, a write-back cache needs an extra dirty bit per line.</p>
+<section><b>Write-back</b> 決定何時更新下層。<b>Write-allocate</b> 決定寫入 miss 時要不要把區塊載入 cache。若用 no-write-allocate，寫入 miss 時直接更新下層，不載入這個區塊。</section></div></div>
+<footer><span>第 5 章　36–38、95 頁　／　原卷第 1、29 頁</span><span>V = valid　　D = dirty</span></footer>
+</article><article id="vm">
+<header>CO　／　期末考名詞解釋　　2016 – 2020 <span>02　/　03</span></header>
+<h1>快取一致性與位址轉換</h1>
+<p class="hint">2018–2020 連續三年都問到失效協定。作答時先說明舊副本如何產生，再交代下一次讀取會發生什麼。</p>
+<div><h2><span>2018 Q1(b)　／　2019 Q2(d)　／　2020 Q2(c)　　　6%、5%、6%</span>什麼是 cache coherence problem？Invalidation 如何解決？</h2>
+<div class="answer"><p>多個核心可能各自快取同一個記憶體區塊。若某核心修改自己的副本，其他核心仍可能讀到舊值。為維持一致性，對同一位址的寫入必須讓所有核心看到相同的順序。</p>
+<p>採用 <b>write-invalidate protocol</b> 時，寫入者先取得該區塊的獨占寫入權，讓其他快取的副本失效。其他核心下次讀取會 miss，必須重新取得最新資料。若最新值尚未寫回，可由持有該區塊的核心提供。</p>
+<p class="en" lang="en">Different cores may cache the same block. When one core writes to its copy, other copies may become stale. An invalidation protocol gives the writer exclusive access by invalidating the other copies. A later read by another core misses and obtains the updated value.</p>
+<div class="wrap"><table><tr><th>操作</th><th>Core A 的快取</th><th>Core B 的快取</th><th>重點</th></tr>
+<tr><td>A、B 都讀 X</td><td>X = 0</td><td>X = 0</td><td>兩者都可讀。</td></tr>
+<tr><td>A 寫 X = 1</td><td>X = 1</td><td><em>Invalid</em></td><td>B 的舊副本不能再命中。</td></tr>
+<tr><td>B 再讀 X</td><td>X = 1</td><td>X = 1</td><td>B 先 miss，再取得 1。</td></tr></table></div>
+<p class="hint">Write-back 管理上下層的寫入時機，invalidation 管理其他核心的副本。即使用 write-through，其他核心也可能保留舊副本。</p></div></div>
+<div><h2><span>2019 Q2(a)　／　2020 Q2(b)</span>TLB 的設計目的為何？</h2>
+<div class="answer"><p><b>Translation Lookaside Buffer</b> 是快取近期使用的頁表項目（PTE）的小型高速記憶體，保存虛擬頁號到實體頁框號的映射和存取權限。命中時可省去查頁表的時間，加速位址轉換。</p>
+<p class="en" lang="en">A TLB caches recently used page-table entries. On a hit, the processor can translate a virtual page number into a physical frame number without walking the page table.</p></div></div>
+<div><h2><span>2018 Q2　／　14%　　　2020 Q2(b)　／　8%（含 TLB 定義）</span>TLB miss、page fault、cache miss 的七種組合</h2>
+<div class="answer"><p>TLB miss 表示沒有找到映射。Page fault 在本題指該頁不在主記憶體。Cache miss 表示快取中找不到所需的資料區塊。下表依講義第 89 頁，排除三者都沒發生的情形。</p>
+<div class="wrap"><table class="center"><tr><th>TLB</th><th>Page fault</th><th>Cache</th><th>可行？</th><th>作答理由</th></tr>
+<tr><td>Hit</td><td>無</td><td>Miss</td><td>可</td><td>映射在，但目標區塊不在快取。</td></tr>
+<tr><td>Miss</td><td>無</td><td>Hit</td><td>可</td><td>映射被替換，查頁表後資料仍命中。</td></tr>
+<tr><td>Miss</td><td>無</td><td>Miss</td><td>可</td><td>頁在主記憶體，映射和資料都未命中。</td></tr>
+<tr><td>Miss</td><td>有</td><td>Miss</td><td>可</td><td>先載入缺頁，重試時資料仍須載入快取。</td></tr>
+<tr><td>Hit</td><td>有</td><td>Hit</td><td>否</td><td>不在主記憶體的頁不能有有效 TLB 映射。</td></tr>
+<tr><td>Hit</td><td>有</td><td>Miss</td><td>否</td><td>同上，缺頁與有效的 TLB hit 矛盾。</td></tr>
+<tr><td>Miss</td><td>有</td><td>Hit</td><td>否</td><td>缺頁時，該頁的資料不能仍在快取命中。</td></tr></table></div>
+<section>頁在主記憶體時，TLB 和 cache 可各自命中或失誤。缺頁時，依本題模型兩者必定都 miss。</section></div></div>
+<footer><span>第 5 章　82、84、89、103–105 頁　／　原卷第 1、11、29 頁</span><span>七種組合中有四種可行</span></footer>
+</article>
+<article id="terms">
+<header>CO　／　期末考名詞解釋　　2016 – 2020 <span>03　/　03</span></header>
+<h1>3C、例外處理與分支預測</h1>
+<p class="hint">整理直接要求解釋、比較或判斷的題目。2016、2017 以計算和排程為主，這裡另外列出相關觀念。</p>
+<div><h2><span>2018 Q1(a)　／　6%</span>單核心快取失誤的 Three Cs 是什麼？</h2>
+<div class="answer"><div class="wrap"><table><tr><th>名詞</th><th>考場寫法</th><th>如何辨認</th></tr>
+<tr><td>Compulsory miss<br>冷啟動失誤</td><td>第一次存取某區塊時，快取尚未載入該區塊，因而 miss。</td><td>首次存取該 block。</td></tr>
+<tr><td>Capacity miss<br>容量失誤</td><td>快取總容量放不下需要的區塊，先前被替換的區塊再次被存取。</td><td>同容量全相聯 LRU 也 miss。</td></tr>
+<tr><td>Conflict miss<br>衝突失誤</td><td>多個區塊映射到同一個 set，競爭有限的 ways，造成彼此替換。</td><td>同容量全相聯 LRU 會 hit。</td></tr></table></div>
+<p class="en" lang="en">A compulsory miss occurs on the first access to a block. A capacity miss occurs because the cache cannot hold all the needed blocks. A conflict miss occurs when blocks compete for entries in the same set and would hit in a fully associative cache of the same size.</p>
+<p class="hint">先排除第一次存取。假設有四條 cache lines，A 和 E 都映射到第 0 條。讀 A、E、A 時，最後一次讀 A 是 conflict miss，因為全相聯快取能同時容納 A 和 E。</p></div></div>
+<div><h2><span>2019 Q2(b)　／　3%</span>Exception 和 jal 都能改變控制流程，主要差別是什麼？</h2>
+<div class="answer"><p><b>jal</b> 是程式明確執行的副程式呼叫，將返回位址存入 <code>$ra</code>，通常以 <code>jr $ra</code> 返回。<b>Exception</b> 由處理器偵測到的事件觸發，例如算術溢位。硬體將相關 PC 存入 EPC，將原因記入 Cause，再跳到例外處理程式。處理後是否恢復執行取決於例外種類。</p>
+<p class="en" lang="en">A jal instruction explicitly calls a procedure and saves the return address in $ra. An exception transfers control to a handler. The processor saves the relevant PC in EPC and the reason in the Cause register.</p></div></div>
+<div><h2><span>2019 Q2(c)　／　3%</span>為什麼 2-bit predictor 通常比 1-bit 準確？</h2>
+<div class="answer"><p>1-bit 直接用上一次結果預測，遇到一次反向就翻轉。2-bit 使用四態飽和計數器，從強狀態遇到一次反向只會變成弱狀態，仍維持原預測，能降低偶發反向造成的誤判。</p>
+<p class="en" lang="en">A 1-bit predictor follows the last outcome. A 2-bit saturating counter retains its prediction after one opposite outcome from a strong state. This often avoids a second misprediction when a loop starts again.</p>
+<section>例如反覆執行 T T T N 的迴圈，進入穩定狀態後，1-bit 通常在離開迴圈和下次開始各錯一次。2-bit 從強 T 遇到 N 只退到弱 T，通常只錯在出口。若原先已是弱 T，一次 N 就能翻轉方向。</section></div></div>
+<div><h2><span>延伸應用　／　2016 Q4、2017 Q2、2018 Q6(c)、2020 Q5–6</span>Forwarding 與 hazard detection 各做什麼？</h2>
+<div class="answer"><p>Forwarding 把已產生但尚未寫回的結果送到需要的階段。Hazard detection 則判斷資料能否及時送達，來不及就暫停管線。經典五級 MIPS 中，<code>lw</code> 後緊接要在 EX 使用該值的指令，即使有完整 forwarding 仍需停一拍，少了偵測與停頓就可能算錯。</p>
+<p class="hint">Structural hazard 是爭用同一資源。Data hazard 是讀寫時序衝突。Control hazard 是下一個 PC 尚未確定。</p></div></div>
+<footer><span>第 4 章　137–143 頁　／　第 5 章　96 頁　／　原卷第 1、29 頁</span><span>T = taken　　N = not taken</span></footer>
+</article>
+<script>
+const quiz=document.querySelector('#quiz'),topics=[...document.querySelectorAll('h2')];
+quiz.onclick=()=>{const hide=document.body.classList.toggle('quiz');quiz.textContent=hide?'顯示所有答案':'遮住答案自測';quiz.setAttribute('aria-pressed',hide);for(const h of topics){h.parentElement.classList.remove('show');if(hide){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','false')}else{for(const k of ['tabindex','role','aria-expanded'])h.removeAttribute(k)}}};
+for(const h of topics){h.onclick=()=>{if(document.body.classList.contains('quiz'))h.setAttribute('aria-expanded',h.parentElement.classList.toggle('show'))};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}}}
+</script></html>

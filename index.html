@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>計算機組織｜期末複習</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f6f2;color:#163536;font:16px/1.6 "Segoe UI","Microsoft JhengHei",sans-serif}
+main {width:min(92%,760px);margin:clamp(28px,8vh,100px) auto 36px}
+header {position:relative;isolation:isolate;overflow:hidden;background:#123436;color:white;border-radius:22px;padding:clamp(24px,5vw,42px)}
+header svg {position:absolute;width:265px;top:50%;right:-12px;transform:translateY(-50%);color:#73d9b2;z-index:-1}
+header b {display:block;color:#99e7c6;letter-spacing:.12em;font:600 14px/1.5 Consolas,monospace}
+h1 {font-size:clamp(30px,5vw,40px);line-height:1.3;margin:18px 0 8px}
+header p {margin:0;color:#daeee8;letter-spacing:.06em}
+nav {margin-top:22px;display:grid;gap:13px}
+a {background:white;display:flex;align-items:center;gap:clamp(12px,3vw,24px);padding:23px 26px;border-radius:16px;border:1px solid #dbe3df;color:inherit;text-decoration:none}
+a:hover,a:focus-visible {background:#fafffc;border-color:#00735f;outline:2px solid #bde8d6}
+a svg {width:48px;height:48px;padding:10px;background:#e4f4ed;border-radius:13px;color:#006856;flex:none}
+svg {stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+strong {display:block;font-size:20px;line-height:1.4;margin-bottom:4px}
+small,footer {display:block;font-size:15px;color:#526a67}
+a::after {content:'→';font-size:25px;color:#006856;margin-left:auto}
+footer {text-align:center;font-size:14px;margin:22px 8px}
+@media(max-width:620px){
+ header svg {right:-115px;opacity:.4}
+ a {padding:17px 14px}
+ a svg {width:38px;height:38px;padding:7px}
+ strong {font-size:18px}
+ small {font-size:14px}
+}
+@media(max-width:380px){a svg {display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 260 220" aria-hidden="true">
+      <defs><g id="trace"><path d="M89 60V29L69 9M109 60V12M129 60V35L158 6M149 60V48L178 19H220"/><circle cx="66" cy="6" r="4"/><circle cx="109" cy="8" r="4"/><circle cx="161" cy="3" r="4"/><circle cx="224" cy="19" r="4"/></g></defs>
+      <g opacity=".6"><use href="#trace"/><use href="#trace" transform="rotate(90 119 110)"/><use href="#trace" transform="rotate(180 119 110)"/><use href="#trace" transform="rotate(270 119 110)"/></g>
+      <rect x="69" y="60" width="100" height="100" rx="11"/><rect x="84" y="75" width="70" height="70" rx="5" fill="#1b514b"/>
+      <path d="M101 94h36v32h-36zM101 110h36m-18-16v32"/><circle cx="94" cy="85" r="2" fill="currentColor"/>
+    </svg>
+    <b>CO &nbsp; / &nbsp; 2016 – 2020</b>
+    <h1>計算機組織</h1>
+    <p>期末複習　·　第 4–6 章</p>
+  </header>
+  <nav aria-label="複習內容">
+    <a href="questions.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg>
+      <span><strong>期末考題庫</strong><small>從 9 個主題練習 41 題，對照講義與作業解法。</small></span>
+    </a>
+    <a href="frequency.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 17v-6m5 6V5m5 12V8" stroke-width="2.2"/></svg>
+      <span><strong>五年考古率</strong><small>查看各主題的出題頻率，並排比較重複題與變形題。</small></span>
+    </a>
+    <a href="terms.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 8h4m3-8h6m-6 5 2 2 4-4"/></svg>
+      <span><strong>名詞解釋與 Write-back</strong><small>遮住答案自測，複習快取、位址轉換與分支預測。</small></span>
+    </a>
+  </nav>
+  <footer>練習進度與星號儲存在目前的瀏覽器，換裝置時不會同步。</footer>
+</main>
+</body>
+</html>
